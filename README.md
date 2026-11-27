@@ -41,8 +41,9 @@ fails the sign up still succeeds and the failure is only logged; a repeat sign u
 Until that migration has been run in the Supabase SQL Editor, development simulates success and
 production returns a 503 rather than silently dropping details.
 
-The privacy notice at `/privacy` is a **draft**: complete the remaining bracketed detail (retention
-period) and have it reviewed before launch.
+The privacy notice at `/privacy` makes promises that must be kept: delete sign ups after 24 months
+without an email, keep only the address of anyone who unsubscribes (on a do not contact list), and
+update the notice before adding a provider, analytics or email tracking.
 
 ## Placeholders to replace
 
