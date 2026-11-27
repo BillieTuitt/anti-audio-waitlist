@@ -36,6 +36,12 @@ export const ABOUT = {
   ] as ({ text: string } | { pair: string; images: string[] })[],
 };
 
+// Legal company details, required on the website and in emails. The privacy notice states the same.
+export const COMPANY = {
+  registration: "ANTI AUDIO LTD, registered in England and Wales, company number 17183383.",
+  office: "Registered office: 26c Dartmouth Road, London, NW2 4EX, United Kingdom.",
+};
+
 // Sign-up block at the bottom of the page. Draft wording to be reviewed.
 export const SIGNUP = {
   heading: "Join the waiting list",
@@ -44,13 +50,15 @@ export const SIGNUP = {
   namePlaceholder: "Your name",
   emailLabel: "Email",
   emailPlaceholder: "you@email.com",
-  consent: "I agree to be contacted about the waiting list, early access and exclusive offers.",
+  consent: "I agree that Anti Audio can email me about the waiting list, early access and exclusive offers.",
+  privacyLink: "Read our privacy notice",
   button: "Join the waiting list",
   buttonBusy: "Joining",
   successTitle: "You're on the list.",
   successBody: "Keep an eye on your inbox for early access and exclusive offers.",
   errors: {
     name: "Tell us your name.",
+    nameInvalid: "No special characters or links.",
     email: "Enter a valid email address.",
     consent: "Tick the box so we know we can contact you.",
     generic: "Something went wrong. Please try again.",

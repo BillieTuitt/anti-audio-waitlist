@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { SIGNUP } from "@/lib/copy";
 import { sendWelcomeEmail } from "@/lib/email/welcome";
+import { cleanName, isValidName } from "@/lib/name";
 
 // Stores sign ups in the existing Supabase project's `waitlist_signups` table (see the
 // 0032_waitlist_signups.sql migration in the main Anti Audio repo). That table is
@@ -25,11 +26,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true });
   }
 
-  const name = typeof body.name === "string" ? body.name.trim() : "";
+  const name = typeof body.name === "string" ? cleanName(body.name) : "";
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
   const consent = body.consent === true;
 
-  if (!name || name.length > 100) return NextResponse.json({ error: "Enter a valid name." }, { status: 400 });
+  if (!name) return NextResponse.json({ error: SIGNUP.errors.name }, { status: 400 });
+  if (!isValidName(name)) return NextResponse.json({ error: SIGNUP.errors.nameInvalid }, { status: 400 });
   if (!EMAIL_RE.test(email) || email.length > 254) {
     return NextResponse.json({ error: "Enter a valid email address." }, { status: 400 });
   }

@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { COMPANY } from "@/lib/copy";
 
 // Server-only. The welcome email sent once a waiting list sign up has been saved.
 // Light theme to match the site's light palette; web fonts don't work in email, so the
@@ -8,7 +9,6 @@ const FROM = "Anti Audio <hello@mail.antiaudio.com>";
 // Where replies go: the team's real inbox (the mail. subdomain only sends).
 const REPLY_TO = "hello@antiaudio.com";
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://anti-audio-waitlist.vercel.app").replace(/\/+$/, "");
-const ADDRESS = "ANTI AUDIO LTD, 26c Dartmouth Road, London, United Kingdom, NW2 4EX";
 const INSTAGRAM_URL = "https://www.instagram.com/anti.audio/";
 const SEND_TIMEOUT_MS = 5000;
 
@@ -46,7 +46,8 @@ function buildEmail(name: string) {
     "You're receiving this because you joined the Anti Audio waiting list.",
     `Unsubscribe: reply to this email or write to ${REPLY_TO}`,
     `Privacy notice: ${privacyUrl}`,
-    ADDRESS,
+    COMPANY.registration,
+    COMPANY.office,
   ].join("\n");
 
   const sans = "'Helvetica Neue',Helvetica,Arial,sans-serif";
@@ -124,7 +125,8 @@ function buildEmail(name: string) {
               <td align="center" style="padding:20px 24px 0;font-family:${sans};font-size:12px;line-height:1.7;color:#7a7b82;">
                 You're receiving this because you joined the Anti Audio waiting list.<br />
                 <a href="${unsubscribeUrl}" style="color:#7a7b82;text-decoration:underline;">Unsubscribe</a> &nbsp;|&nbsp; <a href="${privacyUrl}" style="color:#7a7b82;text-decoration:underline;">Privacy notice</a><br />
-                ${escapeHtml(ADDRESS)}
+                ${escapeHtml(COMPANY.registration)}<br />
+                ${escapeHtml(COMPANY.office)}
               </td>
             </tr>
           </table>

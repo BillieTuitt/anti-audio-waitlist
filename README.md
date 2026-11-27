@@ -29,7 +29,7 @@ its name is never selected or shown. Tracks with no `preview_key` are skipped.
 ## Sign up form
 
 The form at the bottom of the page posts to `app/api/waitlist/route.ts`, which validates name, email
-and consent (with a honeypot field) and inserts into the `waitlist_signups` table in the existing
+and consent (with a honeypot field; `lib/name.ts` keeps links and numbers out of names) and inserts into the `waitlist_signups` table in the existing
 Supabase project. The table comes from `supabase/migrations/0032_waitlist_signups.sql` in the main
 Anti Audio repo and is **insert-only for the anon key**, so this site needs no secret key and the
 public key can never read anyone's details back. A repeat email counts as success.

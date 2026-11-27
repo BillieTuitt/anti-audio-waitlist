@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SIGNUP } from "@/lib/copy";
+import { cleanName, isValidName, NAME_MAX_LENGTH, stripNonNameCharacters } from "@/lib/name";
 import { PrimaryButton } from "@/components/PrimaryButton";
 
 type Status = "idle" | "submitting" | "success";
@@ -93,9 +94,28 @@ export function Signup() {
   function validate(): Errors {
     const next: Errors = {};
     if (!name.trim()) next.name = SIGNUP.errors.name;
+    else if (!isValidName(cleanName(name))) next.name = SIGNUP.errors.nameInvalid;
     if (!EMAIL_RE.test(email.trim())) next.email = SIGNUP.errors.email;
     if (!consent) next.consent = SIGNUP.errors.consent;
     return next;
+  }
+
+  // Characters that can't be in a name don't type, and trying says why. The message goes again
+  // on the next keystroke that is fine.
+  function onNameChange(raw: string) {
+    const next = stripNonNameCharacters(raw);
+    setName(next);
+    setErrors((prev) => {
+      if (next !== raw) return { ...prev, name: SIGNUP.errors.nameInvalid };
+      return prev.name === SIGNUP.errors.nameInvalid ? { ...prev, name: undefined } : prev;
+    });
+  }
+
+  // Full stops are allowed ("J. Smith"), so a web address can only be spotted once it's typed.
+  function onNameBlur() {
+    if (name.trim() && !isValidName(cleanName(name))) {
+      setErrors((prev) => ({ ...prev, name: SIGNUP.errors.nameInvalid }));
+    }
   }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -113,7 +133,7 @@ export function Signup() {
       const response = await fetch("/api/waitlist", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: name.trim(), email: email.trim(), consent, trap }),
+        body: JSON.stringify({ name: cleanName(name), email: email.trim(), consent, trap }),
       });
       const data = (await response.json().catch(() => ({}))) as { error?: string };
       if (!response.ok) {
@@ -187,9 +207,10 @@ export function Signup() {
                   name="name"
                   type="text"
                   autoComplete="name"
-                  maxLength={100}
+                  maxLength={NAME_MAX_LENGTH}
                   value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  onChange={(e) => onNameChange(e.target.value)}
+                  onBlur={onNameBlur}
                   placeholder={SIGNUP.namePlaceholder}
                   aria-invalid={Boolean(errors.name)}
                   className={input}
@@ -254,7 +275,7 @@ export function Signup() {
               )}
             </p>
 
-            <div className="mt-6">
+            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4">
               <PrimaryButton
                 type="submit"
                 disabled={busy}
@@ -263,6 +284,15 @@ export function Signup() {
               >
                 {busy ? SIGNUP.buttonBusy : SIGNUP.button}
               </PrimaryButton>
+              {/* Opens in a new tab so a half-filled form is not lost. */}
+              <a
+                href="/privacy"
+                target="_blank"
+                rel="noopener"
+                className="font-mono text-[11px] tracking-wide text-ink/65 underline decoration-dashed underline-offset-4 transition-colors hover:text-ink focus-visible:text-ink focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-ink"
+              >
+                {SIGNUP.privacyLink}
+              </a>
             </div>
           </form>
         )}
